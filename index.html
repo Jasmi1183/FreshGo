@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshGo | Online Grocery Store</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="header">
+  <a class="logo" href="/">🥬 FreshGo</a>
+  <form class="filter-form" method="get" action="/">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search 140 grocery items...">
+    <input type="hidden" name="category" value="{{ selected_category }}">
+    <select name="sort">
+      <option value="featured" {% if sort == "featured" %}selected{% endif %}>Featured</option>
+      <option value="low" {% if sort == "low" %}selected{% endif %}>Price: Low to High</option>
+      <option value="high" {% if sort == "high" %}selected{% endif %}>Price: High to Low</option>
+      <option value="az" {% if sort == "az" %}selected{% endif %}>Name: A to Z</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  <div class="header-actions">
+    <a class="cart-btn" href="/?show_cart=true#cart">🛒 Cart <span>{{ cart_count }}</span></a>
+  </div>
+</header>
+
+{% if order_id %}
+<div class="notice">🎉 Your demo order is confirmed! Order ID: <strong>{{ order_id }}</strong></div>
+{% endif %}
+
+<main>
+<section class="hero">
+  <div>
+    <span class="tag">FRESHNESS AT YOUR DOORSTEP</span>
+    <h1>Stock up &amp; save more.</h1>
+    <p>Fresh produce, daily essentials and tasty treats — all in one place.</p>
+    <a class="shop-btn" href="#products">Shop Now →</a>
+  </div>
+  <div class="hero-art">🥑 🍓 🥝 🥦</div>
+</section>
+
+<section class="categories" id="categories">
+  <span class="tag">EXPLORE OUR STORE</span>
+  <h2>Shop by Category</h2>
+  <div class="category-list">
+    {% for cat in categories %}
+    <form class="category-form" method="get" action="/">
+      <input type="hidden" name="category" value="{{ cat }}">
+      <input type="hidden" name="q" value="{{ q }}">
+      <input type="hidden" name="sort" value="{{ sort }}">
+      <button class="category {% if selected_category == cat %}active{% endif %}" type="submit">
+        {% if cat == "All" %}🛍️{% elif cat == "Fruits" %}🍎{% elif cat == "Vegetables" %}🥦{% elif cat == "Snacks" %}🍿{% elif cat == "Dairy Products" %}🥛{% elif cat == "Staples" %}🌾{% elif cat == "Personal Care" %}🧴{% else %}🧹{% endif %}
+        <span>{{ "All Items" if cat == "All" else cat }}</span>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="offer">
+  <div><span>FRESH DEALS EVERY DAY</span><h2>Fresh food, better mood!</h2><p>Everyday favourites, all in one place.</p></div>
+  <div class="offer-art">🍊 🍋 🥑</div>
+</section>
+
+<section class="products-section" id="products">
+  <div class="section-heading">
+    <div><span class="tag">FIND YOUR FAVOURITES</span><h2>{{ "Popular Right Now" if selected_category == "All" else selected_category }}</h2>
+    <p class="result-count">{{ products|length }} items</p></div>
+  </div>
+  <div class="product-grid">
+    {% for p in products %}
+    <article class="product-card">
+      <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">
+      <h3>{{ p.name }}</h3>
+      <p class="category-name">{{ p.category }}</p>
+      <div class="product-bottom">
+        <strong>₹{{ p.price }}</strong>
+        <form method="post" action="/cart/add/{{ p.id }}">
+          <button class="add-btn" type="submit">+ Add</button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state">No products found. Try another search.</div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if show_cart %}
+<section class="cart-page" id="cart">
+  <h2>Your Cart 🛒</h2>
+  {% if cart_items %}
+    {% for item in cart_items %}
+    <div class="cart-row">
+      <div class="cart-product">
+        <img src="{{ item.image }}" alt="{{ item.name }}">
+        <div><strong>{{ item.name }}</strong><p>₹{{ item.price }} × {{ item.quantity }}</p></div>
+      </div>
+      <div class="cart-actions">
+        <form method="post" action="/cart/change/{{ item.id }}?delta=-1"><button type="submit">−</button></form>
+        <strong>{{ item.quantity }}</strong>
+        <form method="post" action="/cart/change/{{ item.id }}?delta=1"><button type="submit">+</button></form>
+        <form method="post" action="/cart/remove/{{ item.id }}"><button class="remove-btn" type="submit">Remove</button></form>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="cart-summary">
+      <p>Delivery: Free</p>
+      <h3>Total: ₹{{ cart_total }}</h3>
+      <form class="checkout-form" method="post" action="/checkout">
+        <button class="primary-btn checkout-btn" type="submit">Place Demo Order</button>
+      </form>
+    </div>
+  {% else %}
+    <p>Your cart is empty. Add products to get started.</p>
+  {% endif %}
+</section>
+{% endif %}
+</main>
+
+<footer><h2>🥬 FreshGo</h2><p>Fresh choices. Happy living.</p><p>© 2026 FreshGo. Demo shopping website.</p></footer>
+</body>
+</html>
